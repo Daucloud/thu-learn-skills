@@ -1,0 +1,1 @@
+在 ROOT 运行 uv sync --frozen，随后 LX doctor 仅检查本地运行环境。使用 LX auth status 检查会话。首次或失效时让本人在交互终端执行 LX auth login --user 学号，按提示完成统一认证，不通过聊天索要密码或验证码。如有多个账号，使用同目录的 thu auth use 学号 选择，并给每个账号单独设置 LEARNX_HOME。未登录时只可检查本地缓存和已授权资料。

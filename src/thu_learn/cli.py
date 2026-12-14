@@ -61,7 +61,13 @@ def run(args):
         )
     action = getattr(args, "action", None)
     if group == "auth":
-        command = [str(Path(sys.executable).with_name("thu")), "auth", action]
+        command = [
+            str(
+                Path(sys.executable).with_name("thu.exe" if os.name == "nt" else "thu")
+            ),
+            "auth",
+            action,
+        ]
         if args.user:
             command += ["--user", args.user]
         sys.exit(subprocess.call(command))

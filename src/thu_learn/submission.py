@@ -87,6 +87,7 @@ def verify(ws, p, hid):
     require(r, "No local attempt")
     _, root = ws.hw(hid)
     live, roles = p.detail(r["course"], hid)
+    r.pop("remote_sha256", None)
     r.update(
         status="VERIFICATION_PENDING",
         submit_time=live["submit_time"],
@@ -95,7 +96,10 @@ def verify(ws, p, hid):
     if live["submitted"] and live["submit_time"]:
         r["status"] = "SUBMITTED_UNVERIFIED"
         if len(roles["submitted"]) == 1:
-            r["remote_sha256"] = digest(p.download(roles["submitted"][0]))
+            try:
+                r["remote_sha256"] = digest(p.download(roles["submitted"][0]))
+            except Exception:
+                r["remote_sha256"] = None
             if r["remote_sha256"] == r["sha256"]:
                 r["status"] = "SUBMITTED"
     ws.put("receipt", hid, r)
@@ -112,10 +116,13 @@ def execute(ws, p, hid, token):
             "INSERT OR IGNORE INTO records VALUES ('receipt',?,?)", (hid, encode(plan))
         )
         require(cursor.rowcount == 1, "Concurrent attempt blocked")
+    _, root = ws.hw(hid)
+    save(child(root, "submission", "receipt.yaml"), plan)
     try:
         p.submit(hid, plan["name"], data)
-    except Exception:
-        pass  # Read back even if the POST timed out. Never retry a write.
+    except Exception as exc:
+        plan["write_error"] = type(exc).__name__
+        ws.put("receipt", hid, plan)
     try:
         return verify(ws, p, hid)
     except Exception:

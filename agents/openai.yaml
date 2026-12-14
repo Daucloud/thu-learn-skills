@@ -1,0 +1,4 @@
+interface:
+  display_name: "THU Learn"
+  short_description: "同步清华网络学堂课程，复用历史资料完成、检查作业并核验提交"
+  default_prompt: "用 $thu-learn 查看本周待交的作业，并按截止时间排序。"
