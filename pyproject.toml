@@ -1,0 +1,25 @@
+[project]
+name = "thu-learn-skills"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["thu-cli", "pyyaml>=6"]
+license = "MIT"
+
+[project.scripts]
+learnx = "thu_learn.cli:main"
+
+[tool.uv.sources]
+thu-cli = { git = "https://github.com/zhenghaozhi/thu-cli.git", rev = "cee1f1a998acc0d7e01f62f07d29d22810a25053" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/thu_learn"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.11"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

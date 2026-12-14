@@ -1,0 +1,1 @@
+"""Local Tsinghua course workspaces."""
