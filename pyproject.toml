@@ -1,8 +1,8 @@
 [project]
 name = "thu-learn-skills"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.11"
-dependencies = ["thu-cli", "pyyaml>=6"]
+dependencies = ["thu-cli", "pyyaml>=6", "keyring>=25,<26", "filelock>=3.16"]
 license = "MIT"
 
 [project.scripts]

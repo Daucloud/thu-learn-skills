@@ -2,7 +2,7 @@
 
 [English](README.en.md) · 非官方清华网络学堂 Skill，面向 Codex。课程资料和任务状态保存在本机，宿主 Agent 负责读题、生成文件与复核。
 
-> **0.1 预览版**：已做离线回归测试。尚未验证真实账号登录、网络学堂页面兼容性或真实提交。先用离线演示或只读同步试用。
+> **0.2 预览版**。已验证本机现有会话可用。首次登录、过期重登和提交均使用模拟数据测试，尚未完成真实端到端验证。
 
 ## 安装
 
@@ -29,7 +29,22 @@ LEARNX_HOME="$demo_dir" .venv/bin/learnx hw show astro-1
 
 ## 连接网络学堂
 
-在仓库目录运行 `.venv/bin/learnx auth login --user 学号`，在本机终端完成认证。登录由 [thu-cli](https://github.com/zhenghaozhi/thu-cli) 处理，会预热该工具支持的校园服务。每个账号使用独立的 LEARNX_HOME，默认为 ~/LearnX。打开新 Codex 会话：
+在仓库目录打开交互终端，运行 `.venv/bin/learnx auth setup --user 学号`。已有当前账号可以省略 --user。希望自动重登时选 y，再输入一次密码并按学校提示验证。只有登录成功后才会保存。已安装旧版本请在更新代码后重新运行 `python3 scripts/install.py`。
+
+通过 [thu-cli](https://github.com/zhenghaozhi/thu-cli) 复用网络学堂会话和受信任设备。会话失效时先尝试 SSO 跳转，需要密码才访问系统凭证库。支持 macOS 钥匙串、Windows Credential Manager 和 Linux Secret Service。无可用后端时可以用 auth login 手动登录。密码不写入课程目录，课程数据默认保存在 ~/LearnX。每个账号需单独设置 LEARNX_HOME。
+
+| 命令（在 .venv/bin/learnx 后输入） | 行为 |
+|---|---|
+| auth status | 探测会话，不读取密码。keyring_enabled 代表已选择自动取密 |
+| auth refresh | 复用或恢复会话，需要时在终端完成验证码或二次认证 |
+| auth login --user 学号 | 切换账号，必要时手动登录，不保存新密码 |
+| auth setup | 重新配置，选 n 禁用自动取密，原有保存项需用 forget 删除 |
+| auth forget | 删除该账号的钥匙串保存项，保留当前会话 |
+| auth logout | 清除本地会话并暂停自动重登，保留钥匙串保存项和设备信息 |
+
+自动登录失败后按提示操作。密码错误时运行 auth setup 更新。网络超时不会触发密码重试。若希望完全退出并删除密码，依次运行 auth forget 和 auth logout。
+
+打开新 Codex 会话即可使用。
 
 - `$thu-learn 同步课程，按截止时间列出本周作业。`
 - `$thu-learn 把我指定的教材目录关联到天文学，记住以后保留 Markdown 和 PDF。`

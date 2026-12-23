@@ -1,11 +1,11 @@
 import argparse
 import json
 import os
-import subprocess
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from . import auth as authentication
 from . import submission
 from .provider import CN, Provider, date, require
 from .workspace import Workspace
@@ -16,7 +16,9 @@ def parser():
     sub = cli.add_subparsers(dest="group", required=True)
     sub.add_parser("doctor")
     auth = sub.add_parser("auth")
-    auth.add_argument("action", choices=["login", "status"])
+    auth.add_argument(
+        "action", choices=["setup", "login", "status", "refresh", "forget", "logout"]
+    )
     auth.add_argument("--user")
     sync = sub.add_parser("sync")
     sync.add_argument("--course")
@@ -57,20 +59,11 @@ def run(args):
     root = Path(os.environ.get("LEARNX_HOME", "~/LearnX")).expanduser().resolve()
     if group == "doctor":
         return dict(
-            root=root, python=sys.version.split()[0], sdk="thu-cli", connected=False
+            root=root, python=sys.version.split()[0], sdk="thu-cli", session="unchecked"
         )
     action = getattr(args, "action", None)
     if group == "auth":
-        command = [
-            str(
-                Path(sys.executable).with_name("thu.exe" if os.name == "nt" else "thu")
-            ),
-            "auth",
-            action,
-        ]
-        if args.user:
-            command += ["--user", args.user]
-        sys.exit(subprocess.call(command))
+        return authentication.connect(action, args.user)
     ws = Workspace(root)
     if group in ("sync", "feedback", "submit") or action == "prepare":
         p = Provider()
@@ -161,7 +154,7 @@ def main():
     except Exception as e:
         msg = (
             str(e)
-            if type(e) is RuntimeError
+            if type(e) is RuntimeError or isinstance(e, authentication.LoginError)
             else "Check arguments, local files and thu auth status"
         )
         print(json.dumps({"error": type(e).__name__, "message": msg}), file=sys.stderr)

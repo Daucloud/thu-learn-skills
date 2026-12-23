@@ -6,10 +6,11 @@ from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
-from thu_cli import LearnService
 from thu_cli.core.endpoints import LEARN_BASE, LEARN_DOMAIN
 from thu_cli.sdk.learn import LearnClient
 from thu_cli.sdk.transport import RemoteFile, csrf_params
+
+from .auth import connect
 
 CN = timezone(timedelta(hours=8))
 
@@ -70,8 +71,7 @@ def summary(h):
 
 class Provider:
     def __init__(self):
-        self.service = LearnService()
-        self.user, sso = self.service.ensure_sso()
+        self.user, sso = connect()
         self.client = LearnClient(sso)
 
     def courses(self):
